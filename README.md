@@ -23,6 +23,12 @@ Le script `clean_data.py` :
 7. remplace les statuts vides par `inconnu` ;
 8. génère `clients_sales_clean.csv`.
 
+## Agent IA (`agent_ia_poc.py`)
+- Analyse `clients_sales_clean.csv`.
+- Calcule les anomalies métier : emails vides, montants négatifs, statuts inconnus.
+- Génère un prompt destiné à un LLM.
+- Intègre un appel API REST compatible OpenAI/Groq (optionnel via variable d'environnement `LLM_API_KEY`), avec mode démo par défaut. 
+
 ## Exécution
 ```bash
 pip install pandas
