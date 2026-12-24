@@ -47,3 +47,18 @@ La clé API n'est jamais écrite dans le code : elle est lue depuis la variable 
 pip install google-genai
 export GEMINI_API_KEY="ta_cle_api"
 python agent_ia_poc.py
+
+
+## Serveur MCP minimal (`mcp_server_poc.py`)
+
+Expose deux outils MCP via `fastmcp` :
+
+- `resume_qualite(chemin)` : résumé des anomalies (clients, emails manquants, statuts inconnus).
+- `extraire_anomalies(chemin)` : liste les clients avec montant négatif ou statut inconnu.
+
+### Lancer le serveur
+```bash
+pip install fastmcp
+python mcp_server_poc.py
+
+![alt text](image.png)
