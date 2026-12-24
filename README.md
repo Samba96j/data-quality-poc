@@ -1,19 +1,36 @@
-# Data Quality POC — Nettoyage et validation de données clients
+# Data Quality POC — Nettoyage, validation de données et Agent IA
 
 ## Objectif
-Démontrer une démarche de nettoyage, structuration et validation de données clients avant exploitation par une solution IA ou un processus d'affaires.
+
+Démontrer une démarche complète de nettoyage, structuration et validation de données clients avant exploitation par une solution d'intelligence artificielle ou un processus d'affaires.
+
+## Architecture du projet
+
+```mermaid
+flowchart LR
+    A["clients_sales.csv<br/>(données sales)"] --> B["clean_data.py<br/>(nettoyage & validation)"]
+    B --> C["clients_sales_clean.csv"]
+    C --> D["agent_ia_poc.py<br/>(analyse métier + prompt)"]
+    D --> E["API Google Gemini<br/>(LLM)"]
+    C --> F["mcp_server_poc.py<br/>(outils MCP)"]
+    F --> G["Client MCP<br/>(Claude Desktop / Cursor / Agent)"]
+```
 
 ## Données d'entrée
-`clients_sales.csv` contient volontairement des anomalies :
-- doublons métier (même client avec deux identifiants)
-- emails invalides ou manquants
-- dates manquantes ou hétérogènes
-- montants non numériques ou négatifs
-- statuts manquants
-- espaces parasites
 
-## Traitement
+Le fichier `clients_sales.csv` contient volontairement des anomalies :
+
+- doublons métier (même client avec deux identifiants) ;
+- emails invalides ou manquants ;
+- dates manquantes ou hétérogènes ;
+- montants non numériques ou négatifs ;
+- statuts manquants ;
+- espaces parasites.
+
+## 1. Nettoyage des données (`clean_data.py`)
+
 Le script `clean_data.py` :
+
 1. charge le CSV en texte pour éviter les erreurs de type ;
 2. supprime les doublons selon la clé métier `nom + email + telephone` ;
 3. nettoie les espaces ;
@@ -23,42 +40,90 @@ Le script `clean_data.py` :
 7. remplace les statuts vides par `inconnu` ;
 8. génère `clients_sales_clean.csv`.
 
+### Exécution
 
-## Exécution
 ```bash
 pip install pandas
 python clean_data.py
+```
 
-## Agent IA & intégration LLM (`agent_ia_poc.py`)
+### Résultat attendu
 
-Ce script montre comment transformer des données nettoyées en décisions d'automatisation :
+```text
+Lignes avant nettoyage : 10
+Lignes après nettoyage : 9
+Doublons supprimés : 1
+Montants négatifs détectés : 1
+Fichier créé : clients_sales_clean.csv
+```
 
-1. Relit `clients_sales_clean.csv`.
-2. Calcule les indicateurs métier : clients sans email, montants négatifs, statuts inconnus.
-3. Construit un prompt destiné à un modèle de langage (LLM).
-4. Appelle l'API **Google Gemini** (`google-genai`) pour générer des recommandations concrètes.
-5. En l'absence de clé API (`GEMINI_API_KEY`), bascule automatiquement en mode démo.
+## 2. Agent IA & intégration LLM (`agent_ia_poc.py`)
+
+Ce script transforme les données nettoyées en recommandations d'automatisation :
+
+1. relit `clients_sales_clean.csv` ;
+2. calcule les indicateurs métier : clients sans email, montants négatifs, statuts inconnus ;
+3. construit un prompt destiné à un modèle de langage (LLM) ;
+4. appelle l'API **Google Gemini** (`google-genai`) pour générer des recommandations concrètes ;
+5. en l'absence de clé API (`GEMINI_API_KEY`), bascule automatiquement en mode démo.
 
 ### Sécurité
+
 La clé API n'est jamais écrite dans le code : elle est lue depuis la variable d'environnement `GEMINI_API_KEY`.
 
-### Exécution
+### Exécution (PowerShell — Windows)
+
+```powershell
+pip install google-genai
+$env:GEMINI_API_KEY = "ta_cle_api"
+python agent_ia_poc.py
+```
+
+### Exécution (Bash — Linux / macOS)
+
 ```bash
 pip install google-genai
 export GEMINI_API_KEY="ta_cle_api"
 python agent_ia_poc.py
+```
 
-
-## Serveur MCP minimal (`mcp_server_poc.py`)
+## 3. Serveur MCP minimal (`mcp_server_poc.py`)
 
 Expose deux outils MCP via `fastmcp` :
 
-- `resume_qualite(chemin)` : résumé des anomalies (clients, emails manquants, statuts inconnus).
+- `resume_qualite(chemin)` : résumé des anomalies (clients, emails manquants, statuts inconnus) ;
 - `extraire_anomalies(chemin)` : liste les clients avec montant négatif ou statut inconnu.
 
 ### Lancer le serveur
+
 ```bash
 pip install fastmcp
 python mcp_server_poc.py
+```
 
-![alt text](image.png)
+Le serveur fonctionne en transport `stdio` et peut être connecté à un client compatible MCP (Claude Desktop, Cursor, etc.).
+
+![Serveur MCP FastMCP en cours d'exécution](image.png)
+
+## Installation des dépendances
+
+Toutes les dépendances Python sont listées dans `requirements.txt` :
+
+```bash
+pip install -r requirements.txt
+```
+
+## Compétences démontrées
+
+- Python, pandas, expressions régulières ;
+- qualité, structuration et validation des données ;
+- intégration d'API REST et de modèles de langage (Google Gemini) ;
+- protocole MCP (Model Context Protocol) avec FastMCP ;
+- Git, GitHub et documentation technique ;
+- gestion sécurisée des secrets via variables d'environnement.
+
+## Auteur
+
+**Samba Coumba Ba**  
+GitHub : [Samba96j](https://github.com/Samba96j)  
+Dépôt : [data-quality-poc](https://github.com/Samba96j/data-quality-poc)
