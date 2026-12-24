@@ -23,13 +23,27 @@ Le script `clean_data.py` :
 7. remplace les statuts vides par `inconnu` ;
 8. génère `clients_sales_clean.csv`.
 
-## Agent IA (`agent_ia_poc.py`)
-- Analyse `clients_sales_clean.csv`.
-- Calcule les anomalies métier : emails vides, montants négatifs, statuts inconnus.
-- Génère un prompt destiné à un LLM.
-- Intègre un appel API REST compatible OpenAI/Groq (optionnel via variable d'environnement `LLM_API_KEY`), avec mode démo par défaut. 
 
 ## Exécution
 ```bash
 pip install pandas
 python clean_data.py
+
+## Agent IA & intégration LLM (`agent_ia_poc.py`)
+
+Ce script montre comment transformer des données nettoyées en décisions d'automatisation :
+
+1. Relit `clients_sales_clean.csv`.
+2. Calcule les indicateurs métier : clients sans email, montants négatifs, statuts inconnus.
+3. Construit un prompt destiné à un modèle de langage (LLM).
+4. Appelle l'API **Google Gemini** (`google-genai`) pour générer des recommandations concrètes.
+5. En l'absence de clé API (`GEMINI_API_KEY`), bascule automatiquement en mode démo.
+
+### Sécurité
+La clé API n'est jamais écrite dans le code : elle est lue depuis la variable d'environnement `GEMINI_API_KEY`.
+
+### Exécution
+```bash
+pip install google-genai
+export GEMINI_API_KEY="ta_cle_api"
+python agent_ia_poc.py

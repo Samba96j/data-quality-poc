@@ -1,6 +1,7 @@
 import os
 import pandas as pd
-import requests
+import requests 
+from google import genai
 
 # 1) LECTURE DU FICHIER NETTOYÉ
 df = pd.read_csv("clients_sales_clean.csv", dtype=str, keep_default_na=False)
@@ -19,30 +20,20 @@ statut_inconnu = (df["statut"] == "inconnu").sum()
 prompt = f"""Tu es assistant d'affaires.
 Nous avons {total} clients.
 Anomalies : {sans_email} email(s) vide(s), {montants_neg} montant(s) négatif(s), {statut_inconnu} statut(s) inconnu(s).
-Propose 2 actions d'automatisation concrètes en 3 lignes maximum."""
+Propose 2 actions d'automatisation concrètes en 5 lignes maximum."""
 
-# 4) Appel API REST (si variable d'environnement définie), sinon mode démo
-api_key = os.getenv("LLM_API_KEY", "")
-
-if api_key:
-    url = "https://api.groq.com/openai/v1/chat/completions"
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    data = {
-        "model": "llama3-8b-8192",
-        "messages": [{"role": "user", "content": prompt}],
-    }
-    r = requests.post(url, headers=headers, json=data, timeout=15)
-    response = r.json()["choices"][0]["message"]["content"]
-else:
-    response = (
-        "[MODE DÉMO] 1) Relance automatique pour collecter les emails manquants. "
-        "2) Contrôle manuel des montants négatifs avant facturation."
+# 4) APPEL À L'API GEMINI
+try:
+    client = genai.Client()  # Lit GEMINI_API_KEY depuis l'environnement
+    response = client.models.generate_content(
+        model="gemini-3.5-flash-lite",  # ou un modèle plus récent comme gemini-3.6-flash
+        contents=prompt,
     )
+    reponse_ia = response.text
+except Exception as e:
+    reponse_ia = f"[ERREUR API] Impossible de contacter Gemini : {e}"
 
 print("=== PROMPT ENVOYÉ ===")
 print(prompt)
 print("=== RÉPONSE AGENT IA ===")
-print(response)
+print(reponse_ia)
