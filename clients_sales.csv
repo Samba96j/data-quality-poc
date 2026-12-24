@@ -1,0 +1,11 @@
+id_client,nom,email,telephone,ville,date_inscription,montant_achat,statut
+1,Awa Diop,awa.diop@example.com,771234567,Rufisque,2025-01-12,15000,actif
+2,Moussa Fall,moussa.fall@example,771234568,Dakar,12/02/2025,25000,actif
+3,Awa Diop,awa.diop@example.com,771234567,Rufisque,2025-01-12,15000,actif
+4,Fatou Ndiaye,,771234569,Thiès,2025-03-01,-5000,inactif
+5,Ibrahima Sarr,ibra.sarr@example.com,771234570,Kaolack,2025-04-15,0,actif
+6,Mariama Ba,mariama.ba@example.com,771234571,Saint-Louis,2025-05-20,42000,
+7,Ousmane Diallo,ousmane.diallo@example.com,771234572,Dakar,2025-06-01,abc,actif
+8,Aminata Sow,aminata.sow@example.com,771234573, Ziguinchor ,2025-07-07,18500,actif
+9,Cheikh Diop,cheikh.diop@example.com,771234574,Kolda,2025-08-09,30000,actif
+10,Ndeye Gueye,nde.gueye@example.com,771234575,Thiès,2025-09-10,27500,actif
